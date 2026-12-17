@@ -13,8 +13,8 @@ const desdeR=(r,a)=>ponSes({t:r.access_token,r:r.refresh_token,v:Date.now()+r.ex
 async function token(){if(!ses)throw Error("Ingresa de nuevo.");if(ses.v-Date.now()>6e4)return;ren??=pedir("/auth/v1/token?grant_type=refresh_token",js("POST",{refresh_token:ses.r}),1).then(r=>r.json()).then(r=>desdeR(r)).catch(e=>{if(!/conexión/.test(e.message))salir();throw e}).finally(()=>ren=null);await ren}
 
 /* ---------- diferencias entre lo que hay aquí y el servidor ---------- */
-const CFG=["cal","trim","oficial"],LIS=["grupos","materias","usuarios","recursos","cols","bloques","avisos","entregas","accesos"];
-function plano(){const m=new Map,p=(c,i,d)=>m.set(c+"\t"+i,JSON.stringify(d));for(const c of LIS)for(const x of db[c]){if(c==="accesos"&&!x.id)x.id=uid();const{acc,hay,...d}=x;p(c,x.id,d)}db.asig.forEach(a=>p("asig",a.s+"|"+a.g,a));for(const c of["manual","asis"])for(const k in db[c])p(c,k,db[c][k]);CFG.forEach(k=>db[k]&&p("config",k,db[k]));return m}
+const CFG=["cal","trim","oficial"],LIS=["grupos","materias","usuarios","recursos","cols","bloques","avisos","entregas","accesos","juegos"];
+function plano(){const m=new Map,p=(c,i,d)=>m.set(c+"\t"+i,JSON.stringify(d));for(const c of LIS)for(const x of db[c]){if(c==="accesos"&&!x.id)x.id=uid();const{acc,hay,...d}=x;p(c,x.id,d)}db.asig.forEach(a=>p("asig",a.s+"|"+a.g,a));for(const c of["manual","bono","asis"])for(const k in db[c])p(c,k,db[c][k]);CFG.forEach(k=>db[k]&&p("config",k,db[k]));return m}
 const copiaV=()=>{const o={};for(const k in db.vals)o[k]={...db.vals[k]};return o};
 const ORD=["config","grupos","materias","asig","usuarios","recursos","cols","vals"];
 function cambiosP(){const n=plano(),o=[],cs=new Set(db.cols.map(c=>c.id));for(const[k,v]of n)if(foto.get(k)!==v){const[c,id]=k.split("\t");o.push({c,id,d:JSON.parse(v)})}
@@ -30,6 +30,7 @@ async function traerTodo(entra=false){const t0=Date.now(),o=await rpc("cargar",{
 setInterval(async()=>{if(!uidA||document.hidden||dlg.open||pendiente()||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;try{await traerTodo();if(!dlg.open)pintar()}catch{}},12e4);
 
 /* ---------- alumno ---------- */
+jugarR=async(m,p,s)=>{const o=await rpc("jugar",{mis:m,pts:p,seg:s});if(db.clase)db.clase.p+=o.p-(db.juegos.find(x=>x.id===o.id)?.p||0);ponJuego(o);return o};
 const poneE=e=>{db.entregas=db.entregas.filter(x=>!(x.r===e.r&&x.u===e.u));db.entregas.push(e);db.intentos=db.intentos.filter(x=>!(x.r===e.r&&x.u===e.u));const r=rec(e.r);if(r)ponNota(r,e.u,e.nota)};
 abrirR=async r=>{const i=await rpc("abrir_trabajo",{rec:r.id});db.intentos.push(i);return i};
 entregarR=async(r,d,resp)=>{clearTimeout(tb);const e=await rpc("entregar",{rec:r.id,resp:resp||{},txt:d.txt||"",adj:d.adj||[]});poneE(e);return e};
@@ -41,7 +42,7 @@ Object.assign(Arch,{async guardar(f){if(f.size>15*1048576)throw Error(`«${f.nam
   async borrar(id){this.mem.delete(id);await pedir("/storage/v1/object/archivos",js("DELETE",{prefixes:[id]}))}});
 
 /* ---------- ingreso ---------- */
-const marco=f=>{$("#aviso").textContent="Versión de prueba de un proyecto de investigación · Usa solo datos ficticios.";$("#ayuda").hidden=true;$("#app").className="";$("#app").innerHTML=`<div class="ent"><div class="pz"><img src="${CONFIG.mascota}" alt="Educando saluda"><h1>${esc(CONFIG.nombre)}</h1><p>${esc(CONFIG.lema)}</p></div><div class="pf"><img class="esc3" src="${CONFIG.escudo3d}" alt="">${f}</div></div>`;scrollTo(0,0)};
+const marco=f=>{$("#aviso").textContent="Versión de prueba de un proyecto de investigación · Usa solo datos ficticios.";$("#ayuda").hidden=true;$("#app").className="";$("#app").innerHTML=`<div class="ent"><button type="button" class="btn s idi" data-a="idiomaE" translate="no">${L()==="en"?"Español":"English"}</button><div class="pz"><img src="${CONFIG.mascota}" alt="Educando saluda"><h1>${esc(CONFIG.nombre)}</h1><p>${esc(CONFIG.lema)}</p></div><div class="pf"><img class="esc3" src="${CONFIG.escudo3d}" alt="">${f}</div></div>`;scrollTo(0,0)};
 const cl=(n,l,a)=>cf(l,`<input type="password" name="${n}" required minlength="8" autocomplete="${a}">`);
 const vIngreso=()=>marco(`<form data-f="ingreso"><h2>Ingresa a tu aula</h2><p>Usa tu número de documento y tu contraseña.</p>${cf("Documento",'<input name="doc" required autocomplete="username" autocapitalize="none">')}${cf("Contraseña",'<input type="password" name="clave" required autocomplete="current-password">')}<label class="op" style="margin-top:14px"><input type="checkbox" name="rec">Mantener la sesión en este equipo</label>${ERR}<button class="btn">Ingresar</button><p style="margin-top:18px"><small>¿Olvidaste tu contraseña? Pídele una nueva a tu profesor o al directivo.</small></p></form>`);
 const vInicio=()=>marco(`<form data-f="iniciar"><h2>Crear el administrador</h2><p>Este paso se hace una sola vez, con el código de activación.</p>${cf("Código de activación",'<input name="codigo" required autocomplete="off">')}${cf("Nombre completo",'<input name="n" required autocomplete="name">')}${cf("Número de documento",'<input name="doc" required pattern="[0-9A-Za-z\\-]{4,20}" autocomplete="username">')}${cl("clave","Contraseña (mínimo 8 caracteres)","new-password")}${cl("clave2","Repite la contraseña","new-password")}${ERR}<button class="btn">Crear administrador</button></form>`);
@@ -61,6 +62,7 @@ async idioma(f){await rpc("idioma",{l:f.l.value});yo().lang=f.l.value;foto=plano
 });
 const tandas=async ids=>{const o=[];for(let i=0;i<ids.length;i+=15){nube(`Creando accesos… ${i} de ${ids.length}`);o.push(...(await cuentas({accion:"acceso",ids:ids.slice(i,i+15)})).accesos)}nube();o.forEach(a=>{const u=usu(a.id);if(u){u.acc=true;u.temp=true}});foto=plano();return o};
 Object.assign(A,{
+idiomaE(){try{localStorage.setItem("educando-idioma",L()==="en"?"es":"en")}catch{}location.reload()},
 async salir(){await enviar().catch(()=>{});pedir("/auth/v1/logout?scope=local",{method:"POST"}).catch(()=>{});salir()},
 miClave(){abrir("Cambiar mi contraseña",`<form data-f="miClave">${cl("clave","Contraseña nueva (mínimo 8 caracteres)","new-password")}${cl("clave2","Repite la contraseña","new-password")}${pie("Guardar contraseña")}</form>`)},
 acceso(id){const u=usu(id);confirmar(u.acc?"Nueva contraseña":"Crear acceso",`Se creará una contraseña temporal para ${esc(u.n)}.${u.acc?" La que usa ahora dejará de servir.":""}`,"Crear contraseña",async()=>{try{await enviar();const a=(await tandas([id]))[0];if(!a)throw Error("No se pudo crear el acceso. Revisa su documento.");pintar();abrir("Acceso listo",`<p>${esc(u.n)} ingresa con:</p><p>Documento: <b>${esc(u.doc)}</b></p><p>Contraseña temporal:</p><p class="clave">${esc(a.clave)}</p><p>Entrégasela en privado. Solo se muestra esta vez, y al entrar deberá cambiarla.</p>`)}catch(e){nube();toast(e.message)}})},

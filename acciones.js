@@ -23,10 +23,10 @@ async function xlsProfe(g=ui.g){const al=alumnos(g),ds=dias(g),H=[],N=al.length,
     A.push(S("Def 70 %"),S("Final"),S("Fallas J"),S("Fallas NJ"));B.push(...Array(4).fill(S("")));f.push(A,B);
     al.forEach((u,i)=>{const r=f.length+1,row=[{v:i+1,s:13},C(u.n)],F=final(u.id,g,m.id),x=faltas(u.id,g,ui.t);
       for(const[k,cs,a,z]of bl){cs.forEach(y=>row.push({v:vale(y,u.id)??"",s:y.esc===50?13:4}));const v=corte(u.id,g,m.id,ui.t,k),R=`${XL.col(a)}${r}:${XL.col(z-1)}${r}`,E=`${XL.col(a)}$5:${XL.col(z-1)}$5`;
-        row.push(db.manual[lm(g,m.id,ui.t,u.id,k)]!=null||!cs.length?{v:v??"",s:12}:{f:`IF(COUNT(${R})=0,"",ROUND(SUMPRODUCT((${R}<>"")*(${R}>0)*((${R}*5/${E}<1)+(${R}*5/${E}>=1)*(${R}*5/${E})))/COUNT(${R}),1))`.replace(/\((\w+:\w+)<>""\)/,`ISNUMBER($1)`),v:v??"",s:6})}
+        const bo=v&&db.bono[lm(g,m.id,ui.t,u.id,k)]?.b,FB=x=>bo?`IFERROR(MIN(5,ROUND((${x})+${bo},1)),"")`:x;row.push(db.manual[lm(g,m.id,ui.t,u.id,k)]!=null||!cs.length?{v:v??"",s:12}:{f:FB(`IF(COUNT(${R})=0,"",ROUND(SUMPRODUCT((${R}<>"")*(${R}>0)*((${R}*5/${E}<1)+(${R}*5/${E}>=1)*(${R}*5/${E})))/COUNT(${R}),1))`.replace(/\((\w+:\w+)<>""\)/,`ISNUMBER($1)`)),v:v??"",s:bo?14:6})}
       const K=k=>XL.col(cc[k])+r,Q=[1,2,3,4].map(K).join(",");row.push({f:`IF(COUNT(${Q})=0,"",AVERAGE(${Q})*0.7)`,v:F.def==null?"":F.def,s:6},{f:`IF(COUNT(${Q})=0,"",AVERAGE(${Q})*0.7+N(${K("tri")})*0.2+N(${K("auto")})*0.1)`,v:F.fin==null?"":F.fin,s:6},{v:x.j,s:13},{v:x.nj,s:13});f.push(row)});
     H.push({n:m.es,f,w:[5,38,...Array(c-3).fill(12),10,9,9,10],fijo:"C6",alto:{4:46}})}
-  H.push({n:"Convenciones",w:[10,60],f:[[{v:"Convenciones",s:1}],[],...Object.entries(EA).map(([k,v])=>[{v:k,s:sE[k]},C(v[0])]),[{v:"–",s:11},C("No hubo clase ese día")],[],[{v:"Amarillo",s:12},C("Nota puesta a mano por el profesor")],[C("Final"),C("Promedio de cortes 70 % + prueba trimestral 20 % + autoevaluación 10 %")]]});
+  H.push({n:"Convenciones",w:[10,60],f:[[{v:"Convenciones",s:1}],[],...Object.entries(EA).map(([k,v])=>[{v:k,s:sE[k]},C(v[0])]),[{v:"–",s:11},C("No hubo clase ese día")],[],[{v:"Amarillo",s:12},C("Nota puesta a mano por el profesor")],[{v:"Verde",s:14},C("El corte incluye una bonificación por puntos de inglés")],[C("Final"),C("Promedio de cortes 70 % + prueba trimestral 20 % + autoevaluación 10 %")]]});
   await archivo(`Planilla ${g} trimestre ${ui.t}.xlsx`,await XL.crear(H));toast("Planilla generada.")}
 
 /* ---------- cargue de notas ---------- */
@@ -137,10 +137,10 @@ trim(f){const d=new FormData(f),r={};for(const n of[1,2,3]){r[n]=[d.get("a"+n),d
 
 /* ---------- eventos ---------- */
 const celda=e=>{const tr=e.closest("tr"),u=tr.dataset.u,g=ui.g,s=ui.s;try{if(e.dataset.n){const c=db.cols.find(c=>c.id===e.dataset.n),v=validar(e.value,c.esc);if(v==null)delete(db.vals[c.id]??={})[u];else(db.vals[c.id]??={})[u]=v;if(c.rec){const x=db.entregas.find(x=>x.r===c.rec&&x.u===u);if(x&&v!=null){x.nota=v;x.estado="ok"}}}
-    else{const k=lm(g,s,ui.t,u,e.dataset.m),v=validar(e.value,5);if(v==null)delete db.manual[k];else if(v!==corte(u,g,s,ui.t,e.dataset.m))db.manual[k]=v}
+    else{const k=lm(g,s,ui.t,u,e.dataset.m),v=validar(e.value,5);if(v==null){delete db.manual[k];delete db.bono[k]}else if(v!==corte(u,g,s,ui.t,e.dataset.m)){db.manual[k]=v;delete db.bono[k]}}
     e.classList.remove("mal")}catch(x){e.classList.add("mal");toast(x.message);return}
   guardar();$$(".sab tbody tr").forEach(refila)};
-const refila=tr=>{const u=tr.dataset.u,g=ui.g,s=ui.s;$$("[data-n]",tr).forEach(i=>i.placeholder=vale(db.cols.find(c=>c.id===i.dataset.n),u)===0?"0":"");$$("[data-m]",tr).forEach(i=>{const q=i.dataset.m,v=corte(u,g,s,ui.t,q);i.value=v??"";i.className="mn"+(db.manual[lm(g,s,ui.t,u,q)]!=null?" man":"")+bajo(v)});const f=final(u,g,s),D=$("[data-def]",tr);if(D){D.textContent=f.def==null?"—":f.def.toFixed(2);$("[data-fin]",tr).innerHTML=`<b class="${bajo(f.fin)}">${f.fin==null?"—":f.fin.toFixed(2)}</b>`}};
+const refila=tr=>{const u=tr.dataset.u,g=ui.g,s=ui.s;$$("[data-n]",tr).forEach(i=>i.placeholder=vale(db.cols.find(c=>c.id===i.dataset.n),u)===0?"0":"");$$("[data-m]",tr).forEach(i=>{const q=i.dataset.m,v=corte(u,g,s,ui.t,q);i.value=v??"";i.title=bonoT(u,g,s,ui.t,q);i.className="mn"+(db.manual[lm(g,s,ui.t,u,q)]!=null?" man":"")+(i.title?" bon":"")+bajo(v)});const f=final(u,g,s),D=$("[data-def]",tr);if(D){D.textContent=f.def==null?"—":f.def.toFixed(2);$("[data-fin]",tr).innerHTML=`<b class="${bajo(f.fin)}">${f.fin==null?"—":f.fin.toFixed(2)}</b>`}};
 document.addEventListener("change",async e=>{const x=e.target,v=x.value;
   if(x.dataset.c){const f=x.files[0];x.value="";if(!f)return;traer=true;try{await C[x.dataset.c](f)}catch(er){previa("No se pudo cargar",`<p>${esc(er.message||"Revisa el archivo e inténtalo de nuevo.")}</p>`)}return}
   if(x.dataset.n||x.dataset.m)return celda(x);if("asis"in x.dataset){x.parentNode.dataset.e=v;return}
@@ -153,4 +153,4 @@ document.addEventListener("input",e=>{const f=e.target.closest?.("form[data-f=qu
   if(e.target.id==="bus"){const q=limpio(e.target.value);$$("#tus tbody tr").forEach(r=>r.hidden=!limpio(r.cells[0].textContent).includes(q))}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.dataset?.n||e.target.dataset?.m)){e.preventDefault();const[p,i,j]=e.target.id.split("_"),s=document.getElementById(`${p}_${+i+(e.shiftKey?-1:1)}_${j}`);if(s){s.focus();s.select()}else e.target.blur()}});
 dlg.addEventListener("close",()=>dlg.classList.remove("gr"));
-if(!SERVIDOR){pintar(1);entrar()}
+

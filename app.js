@@ -8,7 +8,9 @@ let guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.s
 let desf=0;const reloj=()=>Date.now()+desf;
 const uid=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const yo=()=>db.usuarios.find(u=>u.id===ui.uid)||db.usuarios[0];
-const L=()=>yo().lang;
+const idiomaE=()=>{try{return localStorage.getItem("educando-idioma")}catch{return null}};
+const L=()=>yo()?.lang||idiomaE()||"es";
+db.bono??={};db.juegos??=SERVIDOR?[]:semJuegos(db);
 /* t: texto bilingüe en HTML · tx: texto plano */
 const par=(es,en)=>!en||en===es||L()==="es"?esc(es):L()==="en"?esc(en):`<span class="bi"><span class="a">${esc(es)}</span><span class="b">${esc(en)}</span></span>`;
 const t=es=>par(es,EN[es]),tx=es=>L()==="en"&&EN[es]||es;
