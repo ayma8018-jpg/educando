@@ -30,7 +30,7 @@ async function traerTodo(entra=false){const t0=Date.now(),o=await rpc("cargar",{
 setInterval(async()=>{if(!uidA||document.hidden||dlg.open||pendiente()||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;try{await traerTodo();if(!dlg.open)pintar()}catch{}},12e4);
 
 /* ---------- alumno ---------- */
-jugarR=async(m,p,s)=>{const o=await rpc("jugar",{mis:m,pts:p,seg:s});if(db.clase)db.clase.p+=o.p-(db.juegos.find(x=>x.id===o.id)?.p||0);ponJuego(o);return o};
+jugarR=async(m,p,s)=>{const o=await rpc("jugar",{mis:m,pts:p,seg:s});if(db.clase&&!esSab(o.m))db.clase.p+=o.p-(db.juegos.find(x=>x.id===o.id)?.p||0);ponJuego(o);return o};
 const poneE=e=>{db.entregas=db.entregas.filter(x=>!(x.r===e.r&&x.u===e.u));db.entregas.push(e);db.intentos=db.intentos.filter(x=>!(x.r===e.r&&x.u===e.u));const r=rec(e.r);if(r)ponNota(r,e.u,e.nota)};
 abrirR=async r=>{const i=await rpc("abrir_trabajo",{rec:r.id});db.intentos.push(i);return i};
 entregarR=async(r,d,resp)=>{clearTimeout(tb);const e=await rpc("entregar",{rec:r.id,resp:resp||{},txt:d.txt||"",adj:d.adj||[]});poneE(e);return e};
