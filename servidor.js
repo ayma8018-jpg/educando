@@ -13,7 +13,7 @@ const desdeR=(r,a)=>ponSes({t:r.access_token,r:r.refresh_token,v:Date.now()+r.ex
 async function token(){if(!ses)throw Error("Ingresa de nuevo.");if(ses.v-Date.now()>6e4)return;ren??=pedir("/auth/v1/token?grant_type=refresh_token",js("POST",{refresh_token:ses.r}),1).then(r=>r.json()).then(r=>desdeR(r)).catch(e=>{if(!/conexión/.test(e.message))salir();throw e}).finally(()=>ren=null);await ren}
 
 /* ---------- diferencias entre lo que hay aquí y el servidor ---------- */
-const CFG=["cal","trim","oficial"],LIS=["grupos","materias","usuarios","recursos","cols","bloques","avisos","entregas","accesos","juegos"];
+const CFG=["cal","trim","oficial"],LIS=["grupos","materias","usuarios","recursos","cols","bloques","avisos","entregas","accesos","juegos","mispro"];
 function plano(){const m=new Map,p=(c,i,d)=>m.set(c+"\t"+i,JSON.stringify(d));for(const c of LIS)for(const x of db[c]){if(c==="accesos"&&!x.id)x.id=uid();const{acc,hay,...d}=x;p(c,x.id,d)}db.asig.forEach(a=>p("asig",a.s+"|"+a.g,a));for(const c of["manual","bono","asis"])for(const k in db[c])p(c,k,db[c][k]);CFG.forEach(k=>db[k]&&p("config",k,db[k]));return m}
 const copiaV=()=>{const o={};for(const k in db.vals)o[k]={...db.vals[k]};return o};
 const ORD=["config","grupos","materias","asig","usuarios","recursos","cols","vals"];

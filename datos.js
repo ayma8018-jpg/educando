@@ -1,5 +1,5 @@
 /* ===== AQUÍ SE CAMBIA LA IDENTIDAD Y EL CONTENIDO INICIAL ===== */
-const VACIO=()=>({grupos:[],usuarios:[],asig:[],materias:[],recursos:[],bloques:[],cols:[],vals:{},manual:{},bono:{},juegos:[],asis:{},entregas:[],intentos:[],accesos:[],bitacora:[],avisos:[],trim:{1:["2026-01-26","2026-05-01"],2:["2026-05-04","2026-08-07"],3:["2026-08-10","2026-12-18"]},cal:{ref:"2026-10-26",dia:1,no:[]},oficial:null});
+const VACIO=()=>({grupos:[],usuarios:[],asig:[],materias:[],recursos:[],bloques:[],cols:[],vals:{},manual:{},bono:{},juegos:[],mispro:[],asis:{},entregas:[],intentos:[],accesos:[],bitacora:[],avisos:[],trim:{1:["2026-01-26","2026-05-01"],2:["2026-05-04","2026-08-07"],3:["2026-08-10","2026-12-18"]},cal:{ref:"2026-10-26",dia:1,no:[]},oficial:null});
 const CONFIG={
   nombre:"Educando", lema:"Nuestro amiguito Ofelista",
   colegio:"COLEGIO OFELIA URIBE\nDE ACOSTA I.E.D.",
@@ -91,7 +91,7 @@ const semilla=()=>{
       if(u.id!=="u1"&&az()<.5){en("r2",u,hoy-(.1+az()*2.5)*D,Math.round(180+az()*400),{})}}
     for(let i=0;i<14;i++)if(az()<.35)b.accesos.push({u:u.id,f:new Date(hoy-i*D-az()*.4*D-36e5).toISOString()})}
   for(const u of[...prof.map(p=>p.id),"u2","u4","u5"])for(let i=0;i<14;i++)if(az()<.6)b.accesos.push({u,f:new Date(hoy-i*D-az()*.4*D-36e5).toISOString()});
-  b.accesos.sort((x,y)=>x.f.localeCompare(y.f));b.v=V_DATOS;b.bono={};b.juegos=semJuegos(b);return b};
+  b.accesos.sort((x,y)=>x.f.localeCompare(y.f));b.v=V_DATOS;b.bono={};b.mispro=demoMis(b);b.juegos=semJuegos(b);return b};
 /* Traducciones de la interfaz */
 const EN=Object.fromEntries(`Versión de demostración · Datos de ejemplo · Los cambios se guardan solo en este navegador. No ingreses datos reales de estudiantes.|Demonstration version · Sample data · Changes are saved only in this browser. Do not enter real student data.
 Mi espacio de aprendizaje|My learning space
