@@ -145,3 +145,6 @@ h2 .bx,h3.sp+.x,p .bx,summary .bx{display:inline-grid;vertical-align:top}
 .alu{display:block;min-width:210px}
 .dm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}.dex{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.dex p.m{margin:4px 0 10px}.dex ul{margin:12px 0 0;padding-left:19px}.hor th .dw{display:block;font-weight:400;letter-spacing:0;text-transform:none}
 @media(max-width:600px){.dm{grid-template-columns:1fr 1fr}}
+/* ===== Cuadro de honor ===== */
+.pod{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 17px}.pod .card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;border-top:5px solid #bf8148}.pod .p1{border-top-color:#e0ab2e}.pod .p2{border-top-color:#a9b1b5}.pod .em{font-size:46px}.pod p{margin:0 0 8px;color:var(--mut)}.pod .btn{margin-top:auto}.dm.p4{grid-template-columns:repeat(4,minmax(0,1fr))}.dipv{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px;min-height:120px}
+@media(max-width:600px){.dm.p4{grid-template-columns:1fr 1fr}}

@@ -103,6 +103,7 @@ const MODS=[["apr","Aprendizaje","libro",[["inicio","Mi inicio"],["materias","Mi
 ["sab","Entrenamiento Saber","tarea",[["saber","Preguntas y simulacros",0,()=>!est()||abreS(ui.g)],["psaber","Resultados del curso",ST]]],
 ["asi","Asistencia","gente",[["llamar","Llamado de asistencia",ST],["dias","Días y eventos",ST],["hasis","Historial de asistencia",ST]]],
 ["not","Notas","prog",[["sabana","Sábana de notas",ST],["plano","Cargar notas",ST],["descargas","Formato oficial y planillas",ST],["ministerio","Planilla del Ministerio",ST]]],
+["hon","Cuadro de honor","est",[["ranking","Mejores de la clase",ST]]],
 ["tar","Tareas y pruebas","tarea",[["publicar","Publicar contenido",ST],["segui","Seguimiento de trabajos",ST],["accesos","Accesos y actividad",ST]]],
 ["per","Personas y cursos","gente",[["usuarios","Usuarios",ST],["cargue","Cargue por plano",ST],["grupos","Cursos y materias",ST],["organizar","Organizar horarios",ST]]],
 ["com","Comunidad","info",[["muro","Muro de noticias"],["proyecto","Nuestro proyecto"]]],
