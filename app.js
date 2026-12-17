@@ -39,7 +39,9 @@ const diaSem=(g,w)=>((g?.dm?.[w-1]||w)-1)%CICLO()+1;
 const CICLO=()=>db.cal.n||5,nDias=(g=ui.g)=>Array.from({length:grupo(g)?.modo==="semana"?5:CICLO()},(_,i)=>i+1);
 function diaDe(s){ // día del ciclo (o de la semana) para el grupo actual
   const d=new Date(s+"T12:00");if(!lectivo(d))return 0;
-  const G=grupo(ui.g);if(G?.modo==="semana")return d.getDay();if(G?.ex?.[s])return Math.min(G.ex[s],CICLO());if(G?.modo==="fijo")return diaSem(G,d.getDay());
+  const G=grupo(ui.g);if(G?.modo==="semana")return d.getDay();if(G?.ex?.[s])return Math.min(G.ex[s],CICLO());const an=Object.keys(G?.anc||{}).filter(f=>f<=s).sort().at(-1);
+  if(an){let n=0;for(const x=new Date(an+"T12:00");iso(x)<s;){x.setDate(x.getDate()+1);if(lectivo(x))n++}return(G.anc[an]-1+n)%CICLO()+1}
+  if(G?.modo==="fijo")return diaSem(G,d.getDay());
   const r=new Date(db.cal.ref+"T12:00"),p=d>=r?1:-1;let n=0;
   for(const x=new Date(r);iso(x)!==s;){x.setDate(x.getDate()+p);if(lectivo(x))n+=p}
   const N=CICLO();return((db.cal.dia-1+n)%N+N)%N+1}
