@@ -32,7 +32,7 @@ const semillaBase=()=>{
     const r=asis["502|"+f]={tipo:x?x[0]:"clase",txt:x?x[1]:"",ef:!x,m:{}};if(!x){n++;for(const u of["u1","e2","e3","e4","e5","e6"])r.m[u]=mal[u]?.includes(n)?"N":inc[u]?.includes(n)?"I":"A"}}
   const R=(o)=>({dia:0,g:["502"],t:3,en:"",ien:"",adj:[],lim:0,rep:false,cal:"auto",k:3,pub:dd(hoy-2*D),u:"u2",...o});
   return{v:V_DATOS,
-  grupos:[{id:"501",grado:5,modo:"ciclo",cc:""},{id:"502",grado:5,modo:"ciclo",cc:""},{id:"503",grado:5,modo:"ciclo",cc:""},{id:"601",grado:6,modo:"ciclo",cc:""}],usuarios,asig,
+  grupos:[{id:"501",grado:5,modo:"fijo",cc:""},{id:"502",grado:5,modo:"fijo",cc:""},{id:"503",grado:5,modo:"fijo",cc:""},{id:"601",grado:6,modo:"fijo",cc:""}],usuarios,asig,
   materias:[
     {id:"mat",es:"Matemáticas",en:"Mathematics",ic:"÷ ×",c:"#efe7c1",cod:"0801",g:["502"]},
     {id:"nat",es:"Ciencias naturales",en:"Natural Sciences",ic:"⚛",c:"#dce8d6",cod:"0101",g:["501","502","503"]},
